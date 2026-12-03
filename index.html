@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ค้นหาโปรโมชั่น</title>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,800;1,900&family=Prompt:wght@800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,800;1,900&family=Prompt:wght@800;900&family=Noto+Sans+Thai:wght@700&display=swap" rel="stylesheet">
   
   <style>
     :root {
@@ -957,6 +957,95 @@
 
     #signPrint { display: none; }
 
+    /* ════════════════════════════════════════════════
+       ★ PREMIUM: ป้ายขาว (Price Label) 24 ป้าย/A4 — คลาสขึ้นต้น wl- ทั้งหมด
+       ขนาด/ตำแหน่งวัดจาก PDF ของระบบเดิม: ป้าย 30 × 63 มม. · 6 คอลัมน์ × 4 แถว · ข้อความหมุนอ่านจากล่างขึ้นบน
+       ════════════════════════════════════════════════ */
+    .wl-row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .wl-row-btns .btn-sign-add { margin-top: 0; }
+    .btn-wl-add {
+      padding: 7px 12px; border: 1.5px solid #455A64; border-radius: 8px; cursor: pointer;
+      background: #fff; color: #263238; font-size: 13px; font-weight: 800; font-family: 'Sarabun', sans-serif;
+    }
+    .btn-wl-add.added { background: #ECEFF1; border-color: #B0BEC5; color: #546E7A; }
+    .btn-wl-add:active { opacity: 0.85; }
+    #wlFab {
+      display: none; position: fixed; z-index: 8000;
+      bottom: calc(18px + env(safe-area-inset-bottom)); right: 14px;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #37474F; color: #fff; border: 3px solid #fff;
+      font-size: 26px; line-height: 1; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(55,71,79,0.45); cursor: pointer;
+    }
+    #wlFab:active { transform: scale(0.95); }
+    #wlModal {
+      display: none; position: fixed; inset: 0; z-index: 9500;
+      background: rgba(0,20,45,0.88); overflow-y: auto; padding: 12px;
+    }
+    .wl-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .wl-sum div { background: var(--blue-pale); border-radius: 10px; padding: 8px 4px; text-align: center; }
+    .wl-sum span { display: block; font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .wl-sum b { font-size: 20px; color: var(--blue-dark); }
+    #wlSearch {
+      width: 100%; padding: 9px 12px; border-radius: 8px; border: 2px solid var(--blue-light);
+      font-size: 15px; font-family: 'Sarabun', sans-serif; margin-bottom: 8px;
+    }
+    .wl-item { display: flex; align-items: center; gap: 8px; padding: 9px 4px; border-bottom: 1px solid var(--blue-light); }
+    .wl-item-body { flex: 1; min-width: 0; }
+    .wl-item-name {
+      font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .wl-item-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .wl-qty { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .wl-qty button {
+      width: 32px; height: 32px; border: none; border-radius: 8px; cursor: pointer;
+      background: var(--blue-light); color: var(--blue-dark); font-size: 17px; font-weight: 800; font-family: 'Sarabun', sans-serif;
+    }
+    .wl-qty button.wl-del { background: var(--danger-bg); color: var(--danger); font-size: 14px; margin-left: 2px; }
+    .wl-qty input {
+      width: 42px; height: 32px; text-align: center; border: 2px solid var(--blue-light); border-radius: 8px;
+      font-size: 15px; font-weight: 800; font-family: 'Sarabun', sans-serif; padding: 0;
+    }
+    .wl-empty { padding: 18px; text-align: center; color: var(--text-muted); font-weight: 700; }
+    .wl-pager { display: flex; justify-content: center; align-items: center; gap: 5px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .wl-pager button {
+      min-width: 34px; height: 34px; padding: 0 8px; border: 2px solid var(--blue-light); border-radius: 8px;
+      background: #fff; color: var(--blue); font-size: 14px; font-weight: 800; font-family: 'Sarabun', sans-serif; cursor: pointer;
+    }
+    .wl-pager button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .wl-pager button:disabled { visibility: hidden; }
+    .wl-pager small { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
+    .wl-prev-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 8px; }
+    .wl-prev-head .sg-preview-title { margin: 0; }
+    .wl-prev-nav { display: flex; gap: 6px; }
+    .wl-prev-nav button {
+      width: 34px; height: 30px; border: none; border-radius: 8px; cursor: pointer;
+      background: var(--blue-light); color: var(--blue-dark); font-size: 14px; font-weight: 800;
+    }
+    .wl-note { font-size: 12px; color: #E65100; font-weight: 700; margin: -4px 2px 10px; }
+    .wl-actions .btn-bm-print { background: linear-gradient(135deg, #263238 0%, #455A64 100%); }
+
+    /* แผ่น A4 + ป้าย (หน่วย mm = ขนาดจริงตอนพิมพ์) */
+    .wl-sheet { position: relative; width: 210mm; height: 296mm; background: #fff; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+    .wl-cell { position: absolute; width: 30mm; height: 62.95mm; box-sizing: border-box; border: 0.2mm dashed #000; overflow: hidden; }
+    .wl-in {
+      position: absolute; left: -0.2mm; top: 62.75mm; width: 62.95mm; height: 30mm;
+      transform-origin: 0 0; transform: rotate(-90deg);
+      font-family: Tahoma, 'Noto Sans Thai', 'Sarabun', sans-serif; font-weight: 700; color: #000;
+    }
+    .wl-name {
+      position: absolute; left: 0.8mm; right: 0.8mm; top: 0; max-height: 9.4mm; overflow: hidden;
+      text-align: center; font-size: 3.9mm; line-height: 4.7mm; word-break: break-word;
+    }
+    .wl-price { position: absolute; right: 15.9mm; top: 11mm; font-size: 9.2mm; line-height: 9.2mm; white-space: nowrap; letter-spacing: -0.01em; }
+    .wl-unit  { position: absolute; right: 0.7mm; top: 18.4mm; font-size: 2.8mm; line-height: 2.8mm; white-space: nowrap; }
+    .wl-bc    { position: absolute; top: 21.9mm; height: 3mm; display: block; }
+    .wl-code  { position: absolute; left: 18.1mm; top: 26.2mm; transform: translateX(-50%); font-size: 2.8mm; line-height: 2.8mm; white-space: nowrap; }
+    .wl-date  { position: absolute; right: 1.5mm; top: 26.2mm; font-size: 2.8mm; line-height: 2.8mm; white-space: nowrap; }
+    #labelPrint { display: none; }
+    #wlMeasure { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
+
     /* ════════════ PRINT: แผ่นรวม A4 ════════════ */
     #printSheet { display: none; }
     @media print {
@@ -980,6 +1069,13 @@
       body.print-signs #signPrint .sg-sheet:last-child { break-after: auto; page-break-after: auto; }
       body.print-signs .sg-sheet.split-v > .sg-sign + .sg-sign,
       body.print-signs .sg-sheet.split-h > .sg-sign + .sg-sign { border-color: #bbb; }
+      /* ★ ป้ายขาว: พิมพ์เฉพาะตอน body มีคลาส print-labels */
+      #wlFab, #wlModal, #wlMeasure { display: none !important; }
+      body:not(.print-labels) #labelPrint { display: none !important; }
+      body.print-labels #printSheet, body.print-labels #signPrint { display: none !important; }
+      body.print-labels #labelPrint { display: block !important; }
+      body.print-labels #labelPrint .wl-sheet { box-shadow: none; break-after: page; page-break-after: always; }
+      body.print-labels #labelPrint .wl-sheet:last-child { break-after: auto; page-break-after: auto; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       /* กันทุก element สร้างหน้าใหม่ */
       #printSheet, #printSheet * {
@@ -1240,6 +1336,40 @@
   </div>
   <div id="signPrint"></div>
 
+  <!-- ═══ ★ ป้ายขาว (Premium): ปุ่มลอย + หน้าจัดการ + แผ่นพิมพ์จริง ═══ -->
+  <div id="wlFab" onclick="openLabelModal()">🧾<span class="fab-count"><span id="wlFabCount">0</span></span></div>
+  <div id="wlModal">
+    <div class="sg-panel">
+      <div class="sg-head">
+        <span class="sg-title">🧾 ป้ายขาว (ราคาปกติ)</span>
+        <button class="btn-bm-close" onclick="navCloseLayer('wlmodal')">✕</button>
+      </div>
+      <div class="wl-sum">
+        <div><span>สินค้า</span><b id="wlSumItems">0</b></div>
+        <div><span>รวมป้าย</span><b id="wlSumLabels">0</b></div>
+        <div><span>กระดาษ A4</span><b id="wlSumSheets">0</b></div>
+      </div>
+      <input type="search" id="wlSearch" placeholder="ค้นในรายการ (ชื่อ / บาร์โค้ด)" oninput="wlQuery = this.value.trim(); wlPage = 1; renderLabelList()">
+      <div id="wlList"></div>
+      <div class="wl-pager" id="wlPager"></div>
+      <div class="wl-prev-head">
+        <div class="sg-preview-title">พรีวิวแผ่น <span id="wlSheetNo">1</span> / <span id="wlSheetTot">1</span></div>
+        <div class="wl-prev-nav">
+          <button onclick="wlMoveSheet(-1)" aria-label="แผ่นก่อน">◀</button>
+          <button onclick="wlMoveSheet(1)" aria-label="แผ่นถัดไป">▶</button>
+        </div>
+      </div>
+      <div class="sg-preview" id="wlPreview"></div>
+      <p class="wl-note">ตอนพิมพ์: กระดาษ A4 · ขนาดจริง 100% (ไม่ย่อให้พอดีหน้า) · ช่องว่างเว้นไว้ใช้รอบหน้า</p>
+      <div class="sg-actions wl-actions">
+        <button class="btn-bm-clear" onclick="clearLabelBasket()">🗑️</button>
+        <button class="btn-bm-print" onclick="printLabels()">🖨️ พิมพ์ป้ายขาว (<span id="wlPrintSheets">0</span> แผ่น)</button>
+      </div>
+    </div>
+  </div>
+  <div id="labelPrint"></div>
+  <div id="wlMeasure"></div>
+
   </div><!-- end appWrapper -->
 
   <script>
@@ -1298,6 +1428,11 @@ function searchMultipleProductsSupabase(barcodes, tomorrowMode) {
         image: promo.image_url || '', unit: promo.unit || '', sku: promo.sku || ''
       };
 
+      // ★ ป้ายขาว: ทุกสินค้าที่มีราคาปกติ (H) พิมพ์ได้ — ต่อให้กำลังมีโปร
+      var label = normal === null ? null : {
+        barcode: promo.barcode, name: promo.name, unit: promo.unit || '', price: normal
+      };
+
       if (checkDate >= start && checkDate <= end) {
         // สื่อส่วนกลางราคาปกติ = ราคาโปร G เท่ากับราคาปกติ H และไม่มีจำนวนชิ้น Q (ไม่ใช่โปรแถม/ซื้อคู่)
         // แถวที่ยังไม่มี H → ถือเป็นโปรเหมือนเดิม
@@ -1310,11 +1445,12 @@ function searchMultipleProductsSupabase(barcodes, tomorrowMode) {
           isTomorrow: tomorrowMode,
           periodText: formatThaiDateRange(promo.start_date, promo.end_date),
           price:      Number(isMedia ? normal : promo.promo_price).toFixed(2),
-          status:     ''
+          status:     '',
+          label:      label
         };
       } else {
         var status = checkDate < start ? 'ยังไม่ถึงช่วงโปร' : 'ไม่มีโปรโมชั่น';
-        return { hasPromo: false, name: promo.name, status: status, sign: sign };
+        return { hasPromo: false, name: promo.name, status: status, sign: sign, label: label };
       }
     });
 
@@ -2577,6 +2713,7 @@ function checkSiteActive() {
                 ? '<div class="item-status">📄 ' + (item.isTomorrow ? 'มีสื่อส่วนกลางพรุ่งนี้ (ราคาปกติ) — แตะเพื่อดูรูป' : 'มีสื่อส่วนกลาง (ราคาปกติ) — แตะเพื่อดูรูป') + '</div>'
                 : '<div class="item-status">✔️ ' + (item.isTomorrow ? 'มีโปรพรุ่งนี้ — แตะเพื่อดูรูป' : 'แตะเพื่อดูรูปโปรโมชั่น') + '</div>') +
               '<div class="item-period">📅 ' + item.periodText + '</div>' +
+              (labelButtonHtml(item, start + i) ? '<div class="wl-row-btns">' + labelButtonHtml(item, start + i) + '</div>' : '') +
             '</div>' +
             '<div class="item-price">฿' + item.price + '</div>';
         } else {
@@ -2586,7 +2723,8 @@ function checkSiteActive() {
             '<div class="item-body">' +
               '<div class="item-name">' + item.name + '</div>' +
               '<div class="item-status">❌ ' + item.status + '</div>' +
-              signButtonHtml(item, start + i) +
+              ((signButtonHtml(item, start + i) || labelButtonHtml(item, start + i))
+                ? '<div class="wl-row-btns">' + signButtonHtml(item, start + i) + labelButtonHtml(item, start + i) + '</div>' : '') +
             '</div>';
         }
         listContainer.appendChild(div);
@@ -2869,6 +3007,7 @@ function checkSiteActive() {
     function navCloseLayer(kind) {
       if (kind === 'overlay') closeCellOverlay();
       else if (kind === 'signmodal') closeSignModal();
+      else if (kind === 'wlmodal') closeLabelModal();
       else closeBasketModal();
       if (history.state && history.state.pf === kind) history.back();
     }
@@ -2878,7 +3017,7 @@ function checkSiteActive() {
       var st = e.state || {};
 
       // เดินหน้า (forward) เข้าป๊อปอัป → ไม่เปิดซ้ำ แค่ปรับสถานะให้ตรงจอ
-      if (st.pf === 'overlay' || st.pf === 'modal' || st.pf === 'signmodal') {
+      if (st.pf === 'overlay' || st.pf === 'modal' || st.pf === 'signmodal' || st.pf === 'wlmodal') {
         history.replaceState({ pf: isViewerOpen() ? 'viewer' : 'scan' }, '');
         return;
       }
@@ -2887,6 +3026,7 @@ function checkSiteActive() {
       closeCellOverlay();
       closeBasketModal();
       closeSignModal();
+      closeLabelModal();
 
       if (st.pf === 'viewer') {
         if (!isViewerOpen()) history.replaceState({ pf: 'scan' }, ''); // forward กลับ viewer → ไม่เปิดซ้ำ
@@ -3110,6 +3250,7 @@ function checkSiteActive() {
       if (mergeBasket.length === 0) return;
       // ★ กันโหมดพิมพ์ป้ายตั้งกองค้าง (มือถือบางรุ่นไม่ยิง afterprint)
       document.body.classList.remove('print-signs');
+      document.body.classList.remove('print-labels');
       var sgPage = document.getElementById('sgPageStyle');
       if (sgPage) sgPage.textContent = '';
       // ปิดโมดัลก่อนพิมพ์ กัน overlay ติดในภาพพิมพ์ (+ ถอยประวัติให้ตรง)
@@ -3256,6 +3397,7 @@ function checkSiteActive() {
       fab.style.display = show ? 'flex' : 'none';
       fab.classList.toggle('shift', document.getElementById('printFab').style.display === 'flex');
       document.getElementById('signFabCount').innerText = signBasket.length;
+      renderLabelFab();
     }
 
     // ── หน้าสร้างป้าย (เช็คสิทธิ์พรีเมียมสดก่อนเปิด) ──
@@ -3447,6 +3589,7 @@ function checkSiteActive() {
         // โหมดพิมพ์ป้ายค้างไว้ (มีผลเฉพาะตอนพิมพ์) — ห้ามล้างตอน afterprint:
         // Chrome Android ยิง afterprint ทันทีก่อนสร้างภาพพิมพ์เสร็จ → ได้กระดาษเปล่า
         // printBasket() เป็นคนล้างคลาสนี้ก่อนพิมพ์แผ่นรวมเอง
+        document.body.classList.remove('print-labels');
         document.body.classList.add('print-signs');
 
         // รอรูปโหลดก่อนสั่งพิมพ์ (สูงสุด 5 วิ)
@@ -3462,6 +3605,303 @@ function checkSiteActive() {
           else imgs[j].onload = imgs[j].onerror = function() { if (--left <= 0) go(); };
         }
         setTimeout(go, 5000);
+      });
+    }
+
+    /* ════════════════════════════════════════════════════
+       ★ PREMIUM FEATURE: ป้ายขาว (Price Label ราคาปกติ) — เลียนแบบป้ายจากระบบสาขา
+       - สินค้าทุกตัวที่มีราคาปกติ (H) · ชื่อ = B · หน่วย = D · บาร์โค้ด Code 128 (แบบเดียวกับระบบ)
+       - A4 แนวตั้ง 24 ป้าย (6 × 4) · กำหนดจำนวนใบต่อสินค้า · ช่องที่เหลือเว้นว่าง
+       - state ชั่วคราว (refresh หาย) เหมือนตะกร้าป้ายตั้งกอง
+       ════════════════════════════════════════════════════ */
+    var WL_PER_SHEET = 24, WL_PER_PAGE = 6, WL_MAX_ITEMS = 200, WL_MAX_QTY = 99;
+    var labelBasket = [];               // [{ barcode, name, unit, price, qty }]
+    var wlPage = 1, wlSheet = 1, wlQuery = '';
+    var wlFitCache = {};
+    var WL_C128 = ('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112').split(' ');
+
+    // Code 128: ตัวเลขล้วน → ชุด C (คู่ละ 2 หลัก) หลักเศษ → สลับชุด B · มีตัวอักษร → ชุด B ทั้งหมด
+    // (ทดสอบแล้วแท่งตรงกับป้ายจากระบบเดิมทุกแท่ง)
+    function wlCode128(s) {
+      s = String(s || '');
+      var v = [];
+      if (/^\d{2,}$/.test(s)) {
+        v.push(105);
+        for (var i = 0; i + 1 < s.length; i += 2) v.push(+s.substr(i, 2));
+        if (s.length % 2) { v.push(100); v.push(s.charCodeAt(s.length - 1) - 32); }
+      } else {
+        v.push(104);
+        for (var j = 0; j < s.length; j++) { var c = s.charCodeAt(j); v.push(c >= 32 && c < 128 ? c - 32 : 0); }
+      }
+      var sum = v[0];
+      for (var k = 1; k < v.length; k++) sum += v[k] * k;
+      v.push(sum % 103); v.push(106);
+      return v.map(function(x) { return WL_C128[x]; }).join('');
+    }
+    // แท่งบาร์โค้ดเป็น SVG กว้างแท่งละ 0.236 มม. (เท่าระบบเดิม) กึ่งกลางที่ 18.1 มม. ยาวสุด 34 มม.
+    function wlBarcodeSvg(code) {
+      var w = wlCode128(code), x = 0, rects = '';
+      for (var i = 0; i < w.length; i++) {
+        var n = +w.charAt(i);
+        if (i % 2 === 0) rects += '<rect x="' + x + '" y="0" width="' + n + '" height="1"/>';
+        x += n;
+      }
+      var mm = Math.min(x * 0.236, 34);
+      return '<svg class="wl-bc" style="left:' + (18.1 - mm / 2).toFixed(2) + 'mm;width:' + mm.toFixed(2) + 'mm" ' +
+        'viewBox="0 0 ' + x + ' 1" preserveAspectRatio="none" shape-rendering="crispEdges">' + rects + '</svg>';
+    }
+    function wlPriceText(p) {
+      return Number(p).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function wlToday() {
+      var d = new Date();
+      return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+    }
+    function wlInBasket(barcode) {
+      for (var i = 0; i < labelBasket.length; i++) if (labelBasket[i].barcode === barcode) return labelBasket[i];
+      return null;
+    }
+    function wlTotal() {
+      var t = 0;
+      labelBasket.forEach(function(it) { t += it.qty; });
+      return t;
+    }
+
+    // ปุ่ม 🧾 ในแถวผลค้นหา (Premium + มีราคาปกติ)
+    function labelButtonHtml(item, idx) {
+      if (!item.label || !isPremiumSession()) return '';
+      var got = wlInBasket(item.label.barcode);
+      return '<button class="btn-wl-add' + (got ? ' added' : '') + '" onclick="event.stopPropagation(); addToLabel(' + idx + ')">' +
+        (got ? '✓ ป้ายขาว ×' + got.qty : '🧾 ป้ายขาว ฿' + wlPriceText(item.label.price)) + '</button>';
+    }
+    function addToLabel(idx) {
+      var item = allItems[idx];
+      if (!item || !item.label) return;
+      if (wlInBasket(item.label.barcode)) { openLabelModal(); return; }
+      if (labelBasket.length >= WL_MAX_ITEMS) { alert('รายการป้ายขาวเต็ม ' + WL_MAX_ITEMS + ' รายการแล้ว'); return; }
+      var l = item.label;
+      labelBasket.push({ barcode: l.barcode, name: l.name, unit: l.unit, price: l.price, qty: 1 });
+      renderPage(currentPage);
+      renderLabelFab();
+    }
+
+    // ปุ่มลอย: ต่อซ้ายจากปุ่มแผ่นรวม / ป้ายตั้งกองที่แสดงอยู่
+    function renderLabelFab() {
+      var fab = document.getElementById('wlFab');
+      if (!fab) return;
+      var viewerOpen = document.getElementById('viewerSection').style.display === 'block';
+      fab.style.display = (labelBasket.length > 0 && !viewerOpen) ? 'flex' : 'none';
+      var others = 0;
+      if (document.getElementById('printFab').style.display === 'flex') others++;
+      if (document.getElementById('signFab').style.display === 'flex') others++;
+      fab.style.right = (14 + 70 * others) + 'px';
+      document.getElementById('wlFabCount').innerText = labelBasket.length;
+    }
+
+    function openLabelModal() {
+      if (labelBasket.length === 0) return;
+      verifyPremiumLive().then(function(ok) {
+        if (!ok) {
+          labelBasket = [];
+          renderLabelFab();
+          if (allItems && allItems.length) renderPage(currentPage);
+          return;
+        }
+        document.getElementById('wlModal').style.display = 'block';
+        if (!(history.state && history.state.pf === 'wlmodal')) history.pushState({ pf: 'wlmodal' }, '');
+        renderLabelModal();
+      });
+    }
+    function closeLabelModal() {
+      var m = document.getElementById('wlModal');
+      if (m) m.style.display = 'none';
+    }
+    function clearLabelBasket() {
+      if (labelBasket.length === 0) return;
+      if (!confirm('ล้างรายการป้ายขาวทั้งหมด?')) return;
+      labelBasket = [];
+      navCloseLayer('wlmodal');
+      renderLabelFab();
+      if (allItems && allItems.length) renderPage(currentPage);
+    }
+    function wlAfterChange() {
+      renderLabelModal();
+      renderLabelFab();
+      if (allItems && allItems.length) renderPage(currentPage);
+    }
+    function wlSetQty(barcode, q) {
+      var it = wlInBasket(barcode);
+      if (!it) return;
+      q = parseInt(q, 10);
+      it.qty = isNaN(q) ? 1 : Math.max(1, Math.min(WL_MAX_QTY, q));
+      wlAfterChange();
+    }
+    function wlStep(barcode, d) {
+      var it = wlInBasket(barcode);
+      if (it) wlSetQty(barcode, it.qty + d);
+    }
+    function wlRemove(barcode) {
+      labelBasket = labelBasket.filter(function(it) { return it.barcode !== barcode; });
+      if (labelBasket.length === 0) {
+        navCloseLayer('wlmodal');
+        renderLabelFab();
+        if (allItems && allItems.length) renderPage(currentPage);
+        return;
+      }
+      wlAfterChange();
+    }
+    function wlMoveSheet(d) {
+      wlSheet += d;
+      renderLabelPreview();
+    }
+
+    function renderLabelModal() {
+      var total = wlTotal(), sheets = Math.ceil(total / WL_PER_SHEET);
+      document.getElementById('wlSumItems').innerText = labelBasket.length;
+      document.getElementById('wlSumLabels').innerText = total;
+      document.getElementById('wlSumSheets').innerText = sheets;
+      document.getElementById('wlPrintSheets').innerText = sheets;
+      renderLabelList();
+      renderLabelPreview();
+    }
+    function renderLabelList() {
+      var q = wlQuery.toLowerCase();
+      var shown = labelBasket.filter(function(it) {
+        return !q || String(it.name).toLowerCase().indexOf(q) >= 0 || String(it.barcode).indexOf(q) >= 0;
+      });
+      var pages = Math.max(1, Math.ceil(shown.length / WL_PER_PAGE));
+      if (wlPage > pages) wlPage = pages;
+      if (wlPage < 1) wlPage = 1;
+      var html = shown.slice((wlPage - 1) * WL_PER_PAGE, wlPage * WL_PER_PAGE).map(function(it) {
+        var bc = signEsc(it.barcode), js = "'" + String(it.barcode).replace(/[^\w-]/g, '') + "'";
+        return '<div class="wl-item">' +
+          '<div class="wl-item-body">' +
+            '<div class="wl-item-name">' + signEsc(it.name) + '</div>' +
+            '<div class="wl-item-sub">' + bc + ' · ' + wlPriceText(it.price) + ' บาท/' + signEsc(it.unit) + '</div>' +
+          '</div>' +
+          '<div class="wl-qty">' +
+            '<button onclick="wlStep(' + js + ',-1)" aria-label="ลด">−</button>' +
+            '<input type="text" inputmode="numeric" value="' + it.qty + '" aria-label="จำนวนใบ" onchange="wlSetQty(' + js + ',this.value)">' +
+            '<button onclick="wlStep(' + js + ',1)" aria-label="เพิ่ม">+</button>' +
+            '<button class="wl-del" onclick="wlRemove(' + js + ')" aria-label="ลบ">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      document.getElementById('wlList').innerHTML = html || '<div class="wl-empty">ไม่พบสินค้าที่ค้นหา</div>';
+
+      var p = '<button onclick="wlPage--; renderLabelList()" ' + (wlPage <= 1 ? 'disabled' : '') + ' aria-label="หน้าก่อน">◀</button>';
+      for (var k = 1; k <= pages; k++) p += '<button class="' + (k === wlPage ? 'on' : '') + '" onclick="wlPage=' + k + '; renderLabelList()">' + k + '</button>';
+      p += '<button onclick="wlPage++; renderLabelList()" ' + (wlPage >= pages ? 'disabled' : '') + ' aria-label="หน้าถัดไป">▶</button>';
+      p += '<small>' + shown.length + ' รายการ</small>';
+      document.getElementById('wlPager').innerHTML = pages > 1 || q ? p : '';
+    }
+
+    // ── สร้างป้าย ──
+    // ย่อชื่อให้อยู่ใน 2 บรรทัด / ย่อราคาถ้ากว้างเกินพื้นที่ — วัดครั้งเดียวต่อสินค้า แล้วจำไว้
+    function wlFit(it) {
+      var key = it.name + '|' + it.price;
+      if (wlFitCache[key]) return wlFitCache[key];
+      var box = document.getElementById('wlMeasure');
+      box.innerHTML = '<div class="wl-sheet"><div class="wl-cell" style="left:0;top:0">' + wlLabelInner(it, null) + '</div></div>';
+      var nm = box.querySelector('.wl-name'), pr = box.querySelector('.wl-price');
+      var mmPx = box.querySelector('.wl-cell').offsetWidth / 30;
+      var fit = { name: '', price: '' };
+      if (mmPx > 0) {
+        var fs = 3.9, g = 0;
+        nm.style.maxHeight = 'none';
+        while ((nm.scrollHeight > 9.6 * mmPx || nm.scrollWidth > nm.clientWidth + 1) && g++ < 40) {
+          fs *= 0.95;
+          nm.style.fontSize = fs + 'mm';
+          nm.style.lineHeight = Math.min(4.7, fs * 1.2) + 'mm';
+        }
+        if (g) fit.name = 'font-size:' + fs.toFixed(2) + 'mm;line-height:' + Math.min(4.7, fs * 1.2).toFixed(2) + 'mm';
+        var maxW = 46 * mmPx;
+        if (pr.offsetWidth > maxW) {
+          var ps = 9.2 * maxW / pr.offsetWidth;
+          fit.price = 'font-size:' + ps.toFixed(2) + 'mm;top:' + (11 + (9.2 - ps)).toFixed(2) + 'mm;line-height:' + ps.toFixed(2) + 'mm';
+        }
+      }
+      box.innerHTML = '';
+      return (wlFitCache[key] = fit);
+    }
+    function wlLabelInner(it, fit) {
+      fit = fit || { name: '', price: '' };
+      return '<div class="wl-in">' +
+        '<div class="wl-name" style="' + fit.name + '">' + signEsc(it.name) + '</div>' +
+        '<div class="wl-price" style="' + fit.price + '">' + wlPriceText(it.price) + '</div>' +
+        '<div class="wl-unit">บาท/' + signEsc(it.unit) + '</div>' +
+        wlBarcodeSvg(it.barcode) +
+        '<div class="wl-code">' + signEsc(it.barcode) + '</div>' +
+        '<div class="wl-date">' + wlToday() + '</div>' +
+      '</div>';
+    }
+    // รายการ → ป้ายเรียงตามลำดับที่เพิ่ม (สินค้าเดียวกันอยู่ติดกัน) → แผ่นละ 24 ช่อง (เรียงซ้ายไปขวา บนลงล่าง)
+    function wlSheetsHtml() {
+      var flat = [];
+      labelBasket.forEach(function(it) { for (var i = 0; i < it.qty; i++) flat.push(it); });
+      var out = [];
+      for (var s = 0; s < flat.length; s += WL_PER_SHEET) {
+        var cells = '';
+        for (var j = 0; j < WL_PER_SHEET; j++) {
+          var it = flat[s + j];
+          if (!it) break;
+          var c = j % 6, r = Math.floor(j / 6);
+          cells += '<div class="wl-cell" style="left:' + (15.1 + 30 * c).toFixed(1) + 'mm;top:' + (8.1 + 62.95 * r).toFixed(2) + 'mm">' +
+            wlLabelInner(it, wlFit(it)) + '</div>';
+        }
+        out.push('<div class="wl-sheet">' + cells + '</div>');
+      }
+      return out;
+    }
+    function renderLabelPreview() {
+      var wrap = document.getElementById('wlPreview');
+      var sheets = wlSheetsHtml();
+      var tot = Math.max(1, sheets.length);
+      if (wlSheet > tot) wlSheet = tot;
+      if (wlSheet < 1) wlSheet = 1;
+      document.getElementById('wlSheetNo').innerText = wlSheet;
+      document.getElementById('wlSheetTot').innerText = tot;
+      wrap.innerHTML = sheets.length ? '<div class="sg-scaler">' + sheets[wlSheet - 1] + '</div>' : '';
+      var sc = wrap.querySelector('.sg-scaler');
+      if (!sc || !wrap.offsetWidth) return;
+      var sheet = sc.firstElementChild, w = sheet.offsetWidth, hh = sheet.offsetHeight;
+      var k = Math.min(1, (wrap.clientWidth - 20) / w);
+      sc.style.transform = 'scale(' + k + ')';
+      sc.style.width = w + 'px';
+      sc.style.height = (hh * k) + 'px';
+    }
+    window.addEventListener('resize', function() {
+      if (document.getElementById('wlModal').style.display === 'block') renderLabelPreview();
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function() {
+        wlFitCache = {};
+        if (document.getElementById('wlModal').style.display === 'block') renderLabelPreview();
+      });
+    }
+
+    // ── พิมพ์: สร้างทุกแผ่น → ตั้ง A4 แนวตั้ง ขอบ 0 → print ──
+    // (ไม่ล้างโหมดพิมพ์ตอน afterprint — Chrome Android ยิงก่อนพิมพ์เสร็จ · printBasket/printSigns ล้างให้เอง)
+    function printLabels() {
+      if (labelBasket.length === 0) return;
+      verifyPremiumLive().then(function(ok) {
+        if (!ok) { navCloseLayer('wlmodal'); labelBasket = []; renderLabelFab(); return; }
+        var fontsReady = (document.fonts && document.fonts.load)
+          ? Promise.all([document.fonts.load('700 10px Tahoma'), document.fonts.load('700 10px "Noto Sans Thai"', 'กขค')]).catch(function() {})
+          : Promise.resolve();
+        fontsReady.then(function() {
+          document.getElementById('labelPrint').innerHTML = wlSheetsHtml().join('');
+          var pageStyle = document.getElementById('sgPageStyle');
+          if (!pageStyle) {
+            pageStyle = document.createElement('style');
+            pageStyle.id = 'sgPageStyle';
+            document.head.appendChild(pageStyle);
+          }
+          pageStyle.textContent = '@media print { @page { size: A4 portrait; margin: 0; } }';
+          document.body.classList.remove('print-signs');
+          document.body.classList.add('print-labels');
+          setTimeout(function() { window.print(); }, 200);
+        });
       });
     }
   </script>
