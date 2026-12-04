@@ -1032,7 +1032,7 @@
     .wl-in {
       position: absolute; left: -0.2mm; top: 62.75mm; width: 62.95mm; height: 30mm;
       transform-origin: 0 0; transform: rotate(-90deg);
-      font-family: Tahoma, 'WL Latin', 'Noto Sans Thai Looped', 'Sarabun', sans-serif; font-weight: 700; color: #000;
+      font-family: 'WL Tahoma', 'WL Latin', 'Noto Sans Thai Looped', 'Sarabun', sans-serif; font-weight: 700; color: #000;
     }
     .wl-name {
       position: absolute; left: 0.8mm; right: 0.8mm; top: 0; max-height: 9.4mm; overflow: hidden;
@@ -1043,6 +1043,11 @@
     .wl-bc    { position: absolute; top: 21.9mm; height: 3mm; display: block; }
     .wl-code  { position: absolute; left: 18.1mm; top: 26.2mm; transform: translateX(-50%); font-size: 2.8mm; line-height: 2.8mm; white-space: nowrap; }
     .wl-date  { position: absolute; right: 1.5mm; top: 26.2mm; font-size: 2.8mm; line-height: 2.8mm; white-space: nowrap; }
+    /* Tahoma ต้องหยิบด้วย local() เท่านั้น — Android ตั้งชื่อ "Tahoma" ให้ชี้ไป Roboto ถ้าเขียน font-family: Tahoma ตรงๆ H/H จะได้ Roboto */
+    @font-face {
+      font-family: 'WL Tahoma'; font-weight: 700; font-style: normal;
+      src: local('Tahoma Bold'), local('Tahoma-Bold');
+    }
     /* เครื่องที่ไม่มี Tahoma (HH / มือถือ): ตัวเลข-อังกฤษ = DejaVu Sans Bold (ทรงแบบ Verdana) · ตัวไทย = Noto Sans Thai Looped (มีหัว)
        unicode-range จำกัดเฉพาะละติน → ตัวไทยตกไปใช้ Looped · โหลดเฉพาะตอนมีป้ายขาวบนจอ */
     @font-face {
@@ -3730,7 +3735,7 @@ function checkSiteActive() {
       if (_wlFontsDone || !(document.fonts && document.fonts.load)) return Promise.resolve(false);
       var sample = 'กขคฅฆงจอายิโนะโมะโต๊ะ 0123456789,./-ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
       return Promise.all([
-        document.fonts.load('700 10px Tahoma', sample),
+        document.fonts.load('700 10px "WL Tahoma"', sample),
         document.fonts.load('700 10px "WL Latin"', sample),
         document.fonts.load('700 10px "Noto Sans Thai Looped"', sample)
       ]).catch(function() {}).then(function() {
