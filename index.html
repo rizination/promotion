@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ค้นหาโปรโมชั่น</title>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,800;1,900&family=Prompt:wght@800;900&family=Noto+Sans+Thai:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,800;1,900&family=Prompt:wght@800;900&family=Noto+Sans+Thai+Looped:wght@700&display=swap" rel="stylesheet">
   
   <style>
     :root {
@@ -1032,7 +1032,7 @@
     .wl-in {
       position: absolute; left: -0.2mm; top: 62.75mm; width: 62.95mm; height: 30mm;
       transform-origin: 0 0; transform: rotate(-90deg);
-      font-family: Tahoma, 'Noto Sans Thai', 'Sarabun', sans-serif; font-weight: 700; color: #000;
+      font-family: Tahoma, 'WL Latin', 'Noto Sans Thai Looped', 'Sarabun', sans-serif; font-weight: 700; color: #000;
     }
     .wl-name {
       position: absolute; left: 0.8mm; right: 0.8mm; top: 0; max-height: 9.4mm; overflow: hidden;
@@ -1043,6 +1043,13 @@
     .wl-bc    { position: absolute; top: 21.9mm; height: 3mm; display: block; }
     .wl-code  { position: absolute; left: 18.1mm; top: 26.2mm; transform: translateX(-50%); font-size: 2.8mm; line-height: 2.8mm; white-space: nowrap; }
     .wl-date  { position: absolute; right: 1.5mm; top: 26.2mm; font-size: 2.8mm; line-height: 2.8mm; white-space: nowrap; }
+    /* เครื่องที่ไม่มี Tahoma (HH / มือถือ): ตัวเลข-อังกฤษ = DejaVu Sans Bold (ทรงแบบ Verdana) · ตัวไทย = Noto Sans Thai Looped (มีหัว)
+       unicode-range จำกัดเฉพาะละติน → ตัวไทยตกไปใช้ Looped · โหลดเฉพาะตอนมีป้ายขาวบนจอ */
+    @font-face {
+      font-family: 'WL Latin'; font-weight: 700; font-style: normal; font-display: block;
+      src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf') format('truetype');
+      unicode-range: U+0020-007E, U+00A0-00FF;
+    }
     #labelPrint { display: none; }
     #wlMeasure { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
 
@@ -3710,6 +3717,26 @@ function checkSiteActive() {
         document.getElementById('wlModal').style.display = 'block';
         if (!(history.state && history.state.pf === 'wlmodal')) history.pushState({ pf: 'wlmodal' }, '');
         renderLabelModal();
+        // ฟอนต์ป้ายโหลดเสร็จทีหลัง → วัดขนาดตัวอักษรใหม่ให้พรีวิวตรงกับตอนพิมพ์
+        wlFontsReady().then(function(changed) {
+          if (changed && document.getElementById('wlModal').style.display === 'block') renderLabelPreview();
+        });
+      });
+    }
+    // โหลดฟอนต์ป้ายให้ครบทั้งตัวไทยและตัวเลข/อังกฤษ (ไฟล์แยกกัน) ก่อนวัดขนาดหรือพิมพ์
+    // resolve(true) = เพิ่งโหลดเสร็จรอบนี้ (ต้องวัดขนาดใหม่)
+    var _wlFontsDone = false;
+    function wlFontsReady() {
+      if (_wlFontsDone || !(document.fonts && document.fonts.load)) return Promise.resolve(false);
+      var sample = 'กขคฅฆงจอายิโนะโมะโต๊ะ 0123456789,./-ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+      return Promise.all([
+        document.fonts.load('700 10px Tahoma', sample),
+        document.fonts.load('700 10px "WL Latin"', sample),
+        document.fonts.load('700 10px "Noto Sans Thai Looped"', sample)
+      ]).catch(function() {}).then(function() {
+        _wlFontsDone = true;
+        wlFitCache = {};
+        return true;
       });
     }
     function closeLabelModal() {
@@ -3886,10 +3913,7 @@ function checkSiteActive() {
       if (labelBasket.length === 0) return;
       verifyPremiumLive().then(function(ok) {
         if (!ok) { navCloseLayer('wlmodal'); labelBasket = []; renderLabelFab(); return; }
-        var fontsReady = (document.fonts && document.fonts.load)
-          ? Promise.all([document.fonts.load('700 10px Tahoma'), document.fonts.load('700 10px "Noto Sans Thai"', 'กขค')]).catch(function() {})
-          : Promise.resolve();
-        fontsReady.then(function() {
+        wlFontsReady().then(function() {
           document.getElementById('labelPrint').innerHTML = wlSheetsHtml().join('');
           var pageStyle = document.getElementById('sgPageStyle');
           if (!pageStyle) {
